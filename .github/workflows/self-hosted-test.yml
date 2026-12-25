@@ -1,0 +1,33 @@
+name: Self-hosted test
+
+# Manual test of the self-hosted runner. The normal CI stays on GitHub's runners.
+# The runner refuses pull requests, so do not add a pull_request trigger here.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: [self-hosted, m910q]
+    timeout-minutes: 60
+    steps:
+      - name: Clean container
+        run: |
+          test ! -e "$HOME/ci-marker" || { echo "files from an earlier job are still here" >&2; exit 1; }
+          touch "$HOME/ci-marker"
+          hostname; nproc; free -m; df -h /
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          cache-key: self-hosted-test
+          mise: "true"
+      - run: cargo test --locked -p pbanki-core
+      - run: make all
+      - name: Disk use
+        if: always()
+        run: df -h /; du -sh target ~/.cargo ~/.rustup 2>/dev/null || true
