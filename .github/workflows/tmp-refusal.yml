@@ -1,0 +1,9 @@
+name: Temporary refusal test
+on: pull_request
+permissions: {}
+jobs:
+  refused:
+    runs-on: [self-hosted, m910q]
+    timeout-minutes: 5
+    steps:
+      - run: echo "THIS STEP MUST NOT RUN"
